@@ -196,6 +196,8 @@ int __class_register(struct class *cls, struct lock_class_key *key)
 		kobject_del(&cp->subsys.kobj);
 		kfree_const(cp->subsys.kobj.name);
 		kfree(cp);
+	} else if (cls->class_groups) {
+		kobject_uevent(&cp->subsys.kobj, KOBJ_CHANGE);
 	}
 	return error;
 }
