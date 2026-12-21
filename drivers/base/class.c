@@ -185,6 +185,8 @@ int __class_register(struct class *cls, struct lock_class_key *key)
 	cp->class = cls;
 	cls->p = cp;
 
+	if (cls->class_groups)
+		cp->subsys.kobj.uevent_suppress = 1;
 	error = kset_register(&cp->subsys);
 	if (error) {
 		kfree(cp);
@@ -196,10 +198,13 @@ int __class_register(struct class *cls, struct lock_class_key *key)
 		kobject_del(&cp->subsys.kobj);
 		kfree_const(cp->subsys.kobj.name);
 		kfree(cp);
-	} else if (cls->class_groups) {
-		kobject_uevent(&cp->subsys.kobj, KOBJ_CHANGE);
+		return error;
 	}
-	return error;
+	if (cls->class_groups) {
+		cp->subsys.kobj.uevent_suppress = 0;
+		kobject_uevent(&cp->subsys.kobj, KOBJ_ADD);
+	}
+	return 0;
 }
 EXPORT_SYMBOL_GPL(__class_register);
 
