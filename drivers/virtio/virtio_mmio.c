@@ -109,9 +109,6 @@ struct virtio_mmio_device {
 	void __iomem *base;
 	unsigned long version;
 
-	/* a list of queues so we can dispatch IRQs */
-	spinlock_t lock;
-	struct list_head virtqueues;
 #ifdef CONFIG_VIRTIO_MMIO_SWIOTLB
 	struct virtio_mem_pool *mem_pool;
 #endif
